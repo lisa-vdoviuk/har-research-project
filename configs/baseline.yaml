@@ -1,0 +1,24 @@
+data_root: Data
+output_root: artifacts
+random_seed: 42
+
+window:
+  size_seconds: 2.0
+  step_seconds: 1.0
+
+split:
+  strategy: subject
+  train_fraction: 0.7
+  validation_fraction: 0.15
+  test_fraction: 0.15
+
+missingness:
+  sensor_groups:
+    - right_wrist
+  mode: complete_sensor_group
+
+reconstruction:
+  baseline: linear_regression
+
+classification:
+  baseline: random_forest
