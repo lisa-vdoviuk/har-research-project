@@ -45,11 +45,46 @@ represented by blank CSV values.
 
 ### Phase 1: Data audit and standardization
 
-- Validate filenames, columns, units, timestamps, sampling intervals, and
-  missingness.
-- Convert all recordings to a common internal representation.
-- Keep participant/session identifiers attached to every window.
-- Create subject-independent train/validation/test splits to avoid leakage.
+- [x] Validate filenames, columns, units, timestamps, sampling intervals, and
+  missingness with `scripts/inspect_dataset.py`.
+- [x] Add a canonical loader that orders sensor channels, converts numeric
+  values to `float64`, and preserves blank readings as `NaN`.
+- [x] Add a deterministic subject-level 70/15/15 split (seed 42) and record
+  subject membership and class counts in the audit report.
+- [ ] Decide common windowing/resampling rules after reviewing the audit report.
+
+The current participant-level holdout is a reproducible starting point, not a
+final performance estimate: it has only three participants each in validation
+and test. Use grouped cross-validation or repeated subject-level holdouts for
+final research comparisons.
+
+The initial audit found 477 activity clips from 20 participants and 21
+continuous recordings with 84 timestamped events. Sampling is approximately
+50 Hz across both sensor sources. All 24 naturally fully missing sensor-group
+recordings have the right wrist missing and belong to participant P03; the
+seed-42 split currently places P03 in training. Therefore, natural missingness
+is not represented in the held-out test partition. Use controlled masks on
+held-out participants for the main comparable evaluation, and consider a
+separate P03 holdout/case study for the naturally missing-sensor scenario.
+
+Run the read-only audit from the repository root:
+
+```powershell
+$env:PYTHONPATH = "src"
+python scripts\inspect_dataset.py --seed 42
+```
+
+The JSON report is written to `artifacts/dataset_audit.json` by default. The
+split is grouped by participant across both data sources so that sessions from
+the same participant cannot leak between partitions. Raw CSV files are not
+changed. Sensor files are kept at their native timestamps; the loader does not
+interpolate or resample.
+
+The two data sources serve different roles: `activity/` provides clip-level
+activity classes from folder names, while `event/data/` and `event/labels/`
+provide continuous recordings and timestamped `sit_down`/`stand_up` events.
+Do not treat those event labels as a complete substitute for the activity
+classes without a separate labeling decision.
 
 ### Phase 2: Missingness protocol
 
@@ -135,6 +170,5 @@ inspect_dataset
     -> evaluate_pipeline
 ```
 
-The scripts are intentionally scaffolded first; model and preprocessing
-implementations should be added only after the data audit establishes the
-sampling and missingness rules.
+The model and windowing implementation should follow review of the Phase 1
+audit report so it is based on measured sampling and missingness patterns.
