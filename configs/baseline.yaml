@@ -1,24 +1,13 @@
 data_root: Data
-output_root: artifacts
+output_root: artifacts/prepared
 random_seed: 42
-
+sampling_hz: 50
 window:
-  size_seconds: 2.0
-  step_seconds: 1.0
-
+  size_seconds: 1.0
+  step_seconds: 0.5
 split:
-  strategy: subject
   train_fraction: 0.7
   validation_fraction: 0.15
   test_fraction: 0.15
-
-missingness:
-  sensor_groups:
-    - right_wrist
-  mode: complete_sensor_group
-
-reconstruction:
-  baseline: linear_regression
-
-classification:
-  baseline: random_forest
+target_sensor: right_wrist
+standardize_inputs: false

@@ -3,3 +3,7 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.deps/
+.venv/
+artifacts/prepared/
+Microsoft/Windows/PowerShell/ModuleAnalysisCache

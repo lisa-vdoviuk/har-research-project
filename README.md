@@ -1,4 +1,58 @@
-# Missing Sensor Research
+# GhostSensor — AI-Based Reconstruction of Missing IMU Data
+
+The current experiment reconstructs one IMU from the other three. Ridge and
+Random Forest regression are left for the student team. The broader HAR plan
+below is background for possible future work.
+
+## Prepare data from PowerShell
+
+Run from the repository root with Python 3.10+ and adjust the data path locally.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e ".[research,dev]"
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe scripts/build_windows.py --data-root "$HOME\Downloads\Data"
+```
+
+Defaults come from `configs/baseline.yaml`. Override the sensor with
+`--target-sensor torso` or change the destination with `--output-root`.
+Use separate output roots for experiments you want to keep. Each run writes
+to a sensor subdirectory. Consult `manifest.json` for current splits, clip
+status, discarded tails and window counts. Only load archives listed in
+the current manifest.
+
+Activity clips repeat sections of the continuous files, so only activity
+clips enter this experiment. Participants are split before filtering.
+Each clip must have a regular 50 Hz time grid. Windows contain 50 samples
+with a stride of 25. Short clips and incomplete tails are skipped.
+Incomplete inputs or partially missing targets exclude the clip.
+Fully absent targets with valid inputs go to `natural.npz` without y.
+
+## Load training examples
+
+```python
+import numpy as np
+from har_research.preprocessing.windowing import unique_samples
+
+with np.load("artifacts/prepared/right_wrist/train.npz") as batch:
+    X_windows, y_windows = batch["X"], batch["y"]  # (N, 50, 18), (N, 50, 6)
+    idx = unique_samples(batch)
+    X, y = X_windows[idx], y_windows[idx]  # (samples, 18), (samples, 6)
+    baseline = batch["baseline"]  # six train means, in original units
+```
+
+Use the same loading pattern for validation and test. Tune on validation
+and reserve test for the final comparison. Only X contains model features.
+The hidden mask refers to the canonical 24 channels. Each window retains
+its source file, row indices, timestamps, participant and activity.
+`unique_samples` selects one copy per covered CSV row for pointwise models.
+For sequence predictions average overlapping predictions per source file
+and row before scoring. Report accelerometer and gyroscope errors separately.
+Input standardization is optional and uses unique training rows only.
+The targets always retain physical units.
+
+## Original HAR research roadmap
 
 Research code for human-activity recognition (HAR) with one or more missing
 wearable sensors.
@@ -51,7 +105,7 @@ represented by blank CSV values.
   values to `float64`, and preserves blank readings as `NaN`.
 - [x] Add a deterministic subject-level 70/15/15 split (seed 42) and record
   subject membership and class counts in the audit report.
-- [ ] Decide common windowing/resampling rules after reviewing the audit report.
+- [x] Define activity windowing rules for the first reconstruction experiment.
 
 The current participant-level holdout is a reproducible starting point, not a
 final performance estimate: it has only three participants each in validation
