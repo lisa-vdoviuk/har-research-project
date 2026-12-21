@@ -7,4 +7,7 @@ __pycache__/
 .venv/
 artifacts/prepared/
 artifacts/reconstruction/
+artifacts/reconstruction_tcn/
+artifacts/reconstruction_tcn_cv_v8/
+artifacts/downstream_final/
 Microsoft/Windows/PowerShell/ModuleAnalysisCache

@@ -1,0 +1,442 @@
+{
+  "experiment": "reconstruction_tcn_cv_v8",
+  "split_source": "train archive only",
+  "selection_metric": "equal-participant mean of all-channel normalized MAE",
+  "folds": 5,
+  "participants": [
+    "P08",
+    "P09",
+    "P10",
+    "P13",
+    "P14",
+    "P15",
+    "P16",
+    "P17",
+    "P18",
+    "P19",
+    "P21",
+    "P22",
+    "P23"
+  ],
+  "ridge_alpha_candidates": [
+    {
+      "alpha": 0.1,
+      "participant_macro_normalized_mae": 0.646825533333801,
+      "fold_scores": [
+        0.5873267780742171,
+        0.6641537066757809,
+        0.7436667964413942,
+        0.5669734210206752,
+        0.6446716238619434
+      ],
+      "participant_scores": {
+        "P10": 0.614941882301142,
+        "P17": 0.6475115653830172,
+        "P23": 0.4995268865384919,
+        "P09": 0.8138729858469652,
+        "P16": 0.5592509596692529,
+        "P22": 0.6193371745111248,
+        "P08": 0.5737757444529422,
+        "P15": 0.6747544503846532,
+        "P21": 0.982470194486587,
+        "P14": 0.6340610180391528,
+        "P19": 0.4998858240021975,
+        "P13": 0.6949108769911985,
+        "P18": 0.5944323707326883
+      }
+    },
+    {
+      "alpha": 1.0,
+      "participant_macro_normalized_mae": 0.6468225265899663,
+      "fold_scores": [
+        0.5873249124568423,
+        0.6641453141002397,
+        0.7436645760012631,
+        0.5669735539932093,
+        0.6446706650040541
+      ],
+      "participant_scores": {
+        "P10": 0.6149409953346218,
+        "P17": 0.6475078635196357,
+        "P23": 0.4995258785162693,
+        "P09": 0.8138546219481769,
+        "P16": 0.5592477892998856,
+        "P22": 0.6193335310526566,
+        "P08": 0.5737753282002304,
+        "P15": 0.6747507904468543,
+        "P21": 0.9824676093567047,
+        "P14": 0.6340609856241243,
+        "P19": 0.4998861223622941,
+        "P13": 0.6949101195116172,
+        "P18": 0.5944312104964912
+      }
+    },
+    {
+      "alpha": 10.0,
+      "participant_macro_normalized_mae": 0.6467932767552137,
+      "fold_scores": [
+        0.5873068841424524,
+        0.6640637624046758,
+        0.7436428386188089,
+        0.5669748389274292,
+        0.6446612322325544
+      ],
+      "participant_scores": {
+        "P10": 0.6149325162327636,
+        "P17": 0.6474723481390522,
+        "P23": 0.49951578805554125,
+        "P09": 0.8136753632407684,
+        "P16": 0.5592176216142878,
+        "P22": 0.619298302358971,
+        "P08": 0.5737706414043188,
+        "P15": 0.6747154240931024,
+        "P21": 0.9824424503590053,
+        "P14": 0.6340604987992536,
+        "P19": 0.4998891790556048,
+        "P13": 0.6949025827353504,
+        "P18": 0.5944198817297585
+      }
+    },
+    {
+      "alpha": 100.0,
+      "participant_macro_normalized_mae": 0.646556747630646,
+      "fold_scores": [
+        0.5871710713750709,
+        0.6634093506282056,
+        0.7434582379708782,
+        0.5669829430364367,
+        0.6445779266015303
+      ],
+      "participant_scores": {
+        "P10": 0.6148745041403565,
+        "P17": 0.6472216034412271,
+        "P23": 0.49941710654362886,
+        "P09": 0.8122113592915484,
+        "P16": 0.5589889262413676,
+        "P22": 0.6190277663517008,
+        "P08": 0.5737035584903644,
+        "P15": 0.6744352024900282,
+        "P21": 0.9822359529322421,
+        "P14": 0.6340462669161675,
+        "P19": 0.49991961915670596,
+        "P13": 0.6948305269162646,
+        "P18": 0.594325326286796
+      }
+    },
+    {
+      "alpha": 1000.0,
+      "participant_macro_normalized_mae": 0.6454179205506748,
+      "fold_scores": [
+        0.5864827719307616,
+        0.6605994002041515,
+        0.7423908608188192,
+        0.566952029652142,
+        0.6440549044966464
+      ],
+      "participant_scores": {
+        "P10": 0.6145853499508553,
+        "P17": 0.6462061177340005,
+        "P23": 0.49865684810742866,
+        "P09": 0.8056659050749629,
+        "P16": 0.5581345944509899,
+        "P22": 0.6179977010865016,
+        "P08": 0.572929166426612,
+        "P15": 0.6730573874360949,
+        "P21": 0.9811860285937509,
+        "P14": 0.6338123381818098,
+        "P19": 0.5000917211224741,
+        "P13": 0.6943057143021684,
+        "P18": 0.5938040946911244
+      }
+    },
+    {
+      "alpha": 10000.0,
+      "participant_macro_normalized_mae": 0.6410798382887217,
+      "fold_scores": [
+        0.583740828391344,
+        0.6513041495840804,
+        0.7378161702824083,
+        0.5661539652425018,
+        0.6415732612474392
+      ],
+      "participant_scores": {
+        "P10": 0.6133775663765139,
+        "P17": 0.6426232695251688,
+        "P23": 0.49522164927234935,
+        "P09": 0.783708423338143,
+        "P16": 0.5561982393088244,
+        "P22": 0.614005786105274,
+        "P08": 0.5683698254775909,
+        "P15": 0.6677347526813605,
+        "P21": 0.9773439326882735,
+        "P14": 0.6318133913041765,
+        "P19": 0.5004945391808273,
+        "P13": 0.6912687771421459,
+        "P18": 0.5918777453527326
+      }
+    }
+  ],
+  "selected_ridge_alpha": 10000.0,
+  "temporal_cnn_config": {
+    "hidden_channels": 32,
+    "kernel_size": 3,
+    "dilations": [
+      1,
+      2,
+      4
+    ],
+    "dropout": 0.1,
+    "batch_size": 128,
+    "epochs": 40,
+    "patience": 7,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "min_delta": 1e-05,
+    "device": "auto"
+  },
+  "oof_predictions_path": "artifacts\\reconstruction_tcn_cv_v8\\right_wrist\\oof_train_predictions.npz",
+  "oof_training_epochs": 29,
+  "fold_assignments": [
+    {
+      "fold": 1,
+      "train_participants": [
+        "P08",
+        "P09",
+        "P13",
+        "P14",
+        "P15",
+        "P16",
+        "P18",
+        "P19",
+        "P21",
+        "P22"
+      ],
+      "validation_participants": [
+        "P10",
+        "P17",
+        "P23"
+      ]
+    },
+    {
+      "fold": 2,
+      "train_participants": [
+        "P08",
+        "P10",
+        "P13",
+        "P14",
+        "P15",
+        "P17",
+        "P18",
+        "P19",
+        "P21",
+        "P23"
+      ],
+      "validation_participants": [
+        "P09",
+        "P16",
+        "P22"
+      ]
+    },
+    {
+      "fold": 3,
+      "train_participants": [
+        "P09",
+        "P10",
+        "P13",
+        "P14",
+        "P16",
+        "P17",
+        "P18",
+        "P19",
+        "P22",
+        "P23"
+      ],
+      "validation_participants": [
+        "P08",
+        "P15",
+        "P21"
+      ]
+    },
+    {
+      "fold": 4,
+      "train_participants": [
+        "P08",
+        "P09",
+        "P10",
+        "P13",
+        "P15",
+        "P16",
+        "P17",
+        "P18",
+        "P21",
+        "P22",
+        "P23"
+      ],
+      "validation_participants": [
+        "P14",
+        "P19"
+      ]
+    },
+    {
+      "fold": 5,
+      "train_participants": [
+        "P08",
+        "P09",
+        "P10",
+        "P14",
+        "P15",
+        "P16",
+        "P17",
+        "P19",
+        "P21",
+        "P22",
+        "P23"
+      ],
+      "validation_participants": [
+        "P13",
+        "P18"
+      ]
+    }
+  ],
+  "temporal_cnn_folds": [
+    {
+      "fold": 1,
+      "best_epoch": 2,
+      "epochs_trained": 9,
+      "participant_macro_normalized_mae": 0.5922179021026192,
+      "participants": {
+        "P10": 0.6404638386535131,
+        "P17": 0.6355362406220274,
+        "P23": 0.5006536270323171
+      },
+      "validation_rows_per_participant": {
+        "P10": 14325,
+        "P17": 12875,
+        "P23": 12250
+      }
+    },
+    {
+      "fold": 2,
+      "best_epoch": 2,
+      "epochs_trained": 9,
+      "participant_macro_normalized_mae": 0.627309807370665,
+      "participants": {
+        "P09": 0.7373723034346805,
+        "P16": 0.5495199589908059,
+        "P22": 0.5950371596865086
+      },
+      "validation_rows_per_participant": {
+        "P09": 18600,
+        "P16": 15625,
+        "P22": 15775
+      }
+    },
+    {
+      "fold": 3,
+      "best_epoch": 2,
+      "epochs_trained": 9,
+      "participant_macro_normalized_mae": 0.7324007881268799,
+      "participants": {
+        "P08": 0.5871183193841739,
+        "P15": 0.6916520923349005,
+        "P21": 0.9184319526615651
+      },
+      "validation_rows_per_participant": {
+        "P08": 12325,
+        "P15": 16750,
+        "P21": 11525
+      }
+    },
+    {
+      "fold": 4,
+      "best_epoch": 18,
+      "epochs_trained": 25,
+      "participant_macro_normalized_mae": 0.5185976256540161,
+      "participants": {
+        "P14": 0.5958396947184158,
+        "P19": 0.44135555658961634
+      },
+      "validation_rows_per_participant": {
+        "P14": 17225,
+        "P19": 12950
+      }
+    },
+    {
+      "fold": 5,
+      "best_epoch": 18,
+      "epochs_trained": 25,
+      "participant_macro_normalized_mae": 0.6178207076683714,
+      "participants": {
+        "P13": 0.6817973265400149,
+        "P18": 0.5538440887967279
+      },
+      "validation_rows_per_participant": {
+        "P13": 22100,
+        "P18": 13550
+      }
+    }
+  ],
+  "comparison": {
+    "temporal_cnn_participant_macro_normalized_mae": 0.6252786276496358,
+    "temporal_cnn_participant_std": 0.11431341393156935,
+    "temporal_ridge_participant_macro_normalized_mae": 0.6410798382887217,
+    "temporal_ridge_participant_std": 0.12221854740163175,
+    "tcn_minus_ridge_normalized_mae": -0.015801210639085905,
+    "tcn_improvement_percent": 2.4647804681028744,
+    "participant_scores": {
+      "P08": {
+        "temporal_cnn": 0.5871183193841739,
+        "temporal_ridge": 0.5683698254775909
+      },
+      "P09": {
+        "temporal_cnn": 0.7373723034346805,
+        "temporal_ridge": 0.783708423338143
+      },
+      "P10": {
+        "temporal_cnn": 0.6404638386535131,
+        "temporal_ridge": 0.6133775663765139
+      },
+      "P13": {
+        "temporal_cnn": 0.6817973265400149,
+        "temporal_ridge": 0.6912687771421459
+      },
+      "P14": {
+        "temporal_cnn": 0.5958396947184158,
+        "temporal_ridge": 0.6318133913041765
+      },
+      "P15": {
+        "temporal_cnn": 0.6916520923349005,
+        "temporal_ridge": 0.6677347526813605
+      },
+      "P16": {
+        "temporal_cnn": 0.5495199589908059,
+        "temporal_ridge": 0.5561982393088244
+      },
+      "P17": {
+        "temporal_cnn": 0.6355362406220274,
+        "temporal_ridge": 0.6426232695251688
+      },
+      "P18": {
+        "temporal_cnn": 0.5538440887967279,
+        "temporal_ridge": 0.5918777453527326
+      },
+      "P19": {
+        "temporal_cnn": 0.44135555658961634,
+        "temporal_ridge": 0.5004945391808273
+      },
+      "P21": {
+        "temporal_cnn": 0.9184319526615651,
+        "temporal_ridge": 0.9773439326882735
+      },
+      "P22": {
+        "temporal_cnn": 0.5950371596865086,
+        "temporal_ridge": 0.614005786105274
+      },
+      "P23": {
+        "temporal_cnn": 0.5006536270323171,
+        "temporal_ridge": 0.49522164927234935
+      }
+    }
+  },
+  "interpretation_note": "Development CV model-selection scores: each held-out fold selects the TCN checkpoint and Ridge alpha using that fold's participants. Use the untouched test split only once after model settings are frozen."
+}

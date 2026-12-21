@@ -1,7 +1,10 @@
 import numpy as np
 import pytest
 
-from har_research.evaluation.reconstruction import reconstruction_metrics
+from har_research.evaluation.reconstruction import (
+    grouped_reconstruction_metrics,
+    reconstruction_metrics,
+)
 from har_research.pipelines.reconstruction import (
     evaluate_selected_test,
     train_and_select,
@@ -26,6 +29,7 @@ def _write_split(path, offset):
         source_file=np.array([f"{person}.csv" for person in people]),
         row=rows,
         participant=people,
+        activity=np.array(["walking", "running", "sitting"]),
         input_columns=np.array(["left_wrist_acc_x_g", "torso_acc_x_g"]),
         target_columns=np.array(["right_wrist_acc_x_g", "right_wrist_gyro_x_dps"]),
     )
@@ -76,6 +80,33 @@ def test_metrics_report_units_separately_and_normalize_by_training_scale():
     assert metrics["gyroscope"]["mae"] == 2.0
 
 
+def test_grouped_metrics_give_each_participant_equal_weight():
+    truth = np.zeros((4, 2))
+    prediction = np.array(
+        [
+            [0.0, 0.0],
+            [10.0, 10.0],
+            [10.0, 10.0],
+            [10.0, 10.0],
+        ]
+    )
+    groups = ["P01", "P02", "P02", "P02"]
+
+    metrics = grouped_reconstruction_metrics(
+        truth,
+        prediction,
+        ["right_wrist_acc_x_g", "right_wrist_gyro_x_dps"],
+        np.array([1.0, 1.0]),
+        groups,
+    )
+
+    assert metrics["group_count"] == 2
+    assert metrics["samples_per_group"] == {"P01": 1, "P02": 3}
+    assert metrics["macro_mean"]["all"]["normalized_mae"] == 5.0
+    assert metrics["groups"]["P01"]["all"]["normalized_mae"] == 0.0
+    assert metrics["groups"]["P02"]["all"]["normalized_mae"] == 10.0
+
+
 def test_train_selects_using_validation_and_evaluates_only_selected_model(
     prepared_splits,
     tmp_path,
@@ -97,6 +128,16 @@ def test_train_selects_using_validation_and_evaluates_only_selected_model(
     assert selection["validation_rows"] == 12
     assert selection["ridge_group_cv"]["folds"] == 2
     assert selection["ridge_group_cv"]["participants"] == 3
+    assert selection["selection_metric"] == (
+        "validation participant-macro all-channel normalized_mae"
+    )
+    assert selection["validation_participant_metrics"]["mean"]["group_count"] == 3
+    assert selection["validation_activity_metrics"]["mean"]["group_count"] == 3
+    assert selection["validation_participant_metrics"]["mean"]["samples_per_group"] == {
+        "P01": 4,
+        "P02": 4,
+        "P03": 4,
+    }
     assert (model_dir / "selection.json").is_file()
     assert all((model_dir / f"{name}.joblib").is_file() for name in (
         "mean", "ridge", "random_forest", "ridge_scaled_cv", "ridge_temporal_cv"

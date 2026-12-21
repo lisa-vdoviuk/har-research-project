@@ -1,6 +1,7 @@
 """Unit-aware metrics for pointwise sensor reconstruction."""
 
 from collections.abc import Sequence
+from typing import Any
 
 import numpy as np
 
@@ -92,3 +93,80 @@ def reconstruction_metrics(
             for metric in ("mae", "rmse", "normalized_mae", "r2", "correlation")
         }
     return result
+
+
+def grouped_reconstruction_metrics(
+    truth: np.ndarray,
+    prediction: np.ndarray,
+    target_columns: Sequence[str],
+    train_scale: np.ndarray,
+    groups: Sequence[str],
+) -> dict[str, Any]:
+    """Report each group and equal-weight macro mean/std across groups."""
+    group_values = np.asarray(groups, dtype=str)
+    if group_values.shape != (truth.shape[0],):
+        raise ValueError("Group labels must contain one entry per target row.")
+    if not group_values.size or np.any(group_values == ""):
+        raise ValueError("Group labels must be non-empty.")
+
+    per_group = {
+        group: reconstruction_metrics(
+            truth[group_values == group],
+            prediction[group_values == group],
+            target_columns,
+            train_scale,
+        )
+        for group in sorted(np.unique(group_values))
+    }
+
+    def combine_group_metric(values: list[float | None], use_std: bool = False):
+        finite_values = [value for value in values if value is not None]
+        if not finite_values:
+            return None
+        reducer = np.std if use_std else np.mean
+        return float(reducer(finite_values))
+
+    aggregate: dict[str, Any] = {}
+    macro_std: dict[str, Any] = {}
+    for scope in ("per_channel", "accelerometer", "gyroscope", "all"):
+        if scope == "per_channel":
+            channels = list(next(iter(per_group.values()))[scope])
+            aggregate[scope] = {}
+            macro_std[scope] = {}
+            for channel in channels:
+                metrics = list(next(iter(per_group.values()))[scope][channel])
+                aggregate[scope][channel] = {}
+                macro_std[scope][channel] = {}
+                for metric in metrics:
+                    values = [
+                        group_metrics[scope][channel][metric]
+                        for group_metrics in per_group.values()
+                    ]
+                    aggregate[scope][channel][metric] = combine_group_metric(values)
+                    macro_std[scope][channel][metric] = combine_group_metric(
+                        values, use_std=True
+                    )
+        else:
+            metrics = list(next(iter(per_group.values()))[scope])
+            aggregate[scope] = {}
+            macro_std[scope] = {}
+            for metric in metrics:
+                values = [
+                    group_metrics[scope][metric]
+                    for group_metrics in per_group.values()
+                ]
+                aggregate[scope][metric] = combine_group_metric(values)
+                macro_std[scope][metric] = combine_group_metric(
+                    values, use_std=True
+                )
+
+    return {
+        "group_count": len(per_group),
+        "samples_per_group": {
+            group: int(np.count_nonzero(group_values == group))
+            for group in per_group
+        },
+        "groups": per_group,
+        "macro_mean": aggregate,
+        "macro_std": macro_std,
+    }

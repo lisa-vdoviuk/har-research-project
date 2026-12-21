@@ -8,7 +8,10 @@ import joblib
 import numpy as np
 from sklearn.model_selection import GroupKFold
 
-from har_research.evaluation.reconstruction import reconstruction_metrics
+from har_research.evaluation.reconstruction import (
+    grouped_reconstruction_metrics,
+    reconstruction_metrics,
+)
 from har_research.preprocessing.temporal import temporal_context_features
 from har_research.preprocessing.windowing import unique_samples
 from har_research.reconstruction.baselines import build_baselines, build_scaled_ridge
@@ -26,6 +29,7 @@ def _load_unique_rows(
     np.ndarray,
     np.ndarray,
     np.ndarray,
+    np.ndarray,
 ]:
     """Load each covered recording row once from a prepared split archive."""
     archive_path = prepared_dir / f"{split_name}.npz"
@@ -37,11 +41,16 @@ def _load_unique_rows(
             raise ValueError(f"{archive_path} has no X array.")
         if require_targets and "y" not in archive.files:
             raise ValueError(f"{archive_path} has no y array.")
-        for key in ("source_file", "row", "input_columns", "target_columns"):
+        for key in (
+            "source_file",
+            "row",
+            "input_columns",
+            "target_columns",
+            "participant",
+            "activity",
+        ):
             if key not in archive.files:
                 raise ValueError(f"{archive_path} is missing required array {key!r}.")
-        if "participant" not in archive.files:
-            raise ValueError(f"{archive_path} is missing participant metadata.")
 
         indices = unique_samples(archive)
         inputs = archive["X"][indices].astype(np.float64, copy=False)
@@ -53,6 +62,7 @@ def _load_unique_rows(
         input_columns = archive["input_columns"].astype(str)
         target_columns = archive["target_columns"].astype(str)
         participants = archive["participant"][indices[0]].astype(str)
+        activities = archive["activity"][indices[0]].astype(str)
         source_files = archive["source_file"][indices[0]].astype(str)
         rows = archive["row"][indices].astype(np.int64, copy=False)
 
@@ -70,6 +80,8 @@ def _load_unique_rows(
         raise ValueError(f"{archive_path} input column metadata does not match X.")
     if participants.shape != (inputs.shape[0],):
         raise ValueError(f"{archive_path} participant metadata does not match X.")
+    if activities.shape != (inputs.shape[0],):
+        raise ValueError(f"{archive_path} activity metadata does not match X.")
     if source_files.shape != (inputs.shape[0],) or rows.shape != (inputs.shape[0],):
         raise ValueError(f"{archive_path} recording-row metadata does not match X.")
     if targets is not None and targets.shape[1] != len(target_columns):
@@ -80,6 +92,7 @@ def _load_unique_rows(
         input_columns,
         target_columns,
         participants,
+        activities,
         source_files,
         rows,
     )
@@ -109,17 +122,20 @@ def _select_ridge_alpha(
             model = build_scaled_ridge(alpha)
             model.fit(inputs[fit_indices], targets[fit_indices])
             predictions = model.predict(inputs[heldout_indices])
-            fold_metrics = reconstruction_metrics(
+            fold_metrics = grouped_reconstruction_metrics(
                 targets[heldout_indices],
                 predictions,
                 target_columns,
                 np.std(targets[fit_indices], axis=0),
+                participants[heldout_indices],
             )
-            fold_scores.append(fold_metrics["all"]["normalized_mae"])
+            fold_scores.append(
+                fold_metrics["macro_mean"]["all"]["normalized_mae"]
+            )
         candidate_results.append(
             {
                 "alpha": float(alpha),
-                "fold_normalized_mae": fold_scores,
+                "fold_participant_macro_normalized_mae": fold_scores,
                 "mean_normalized_mae": float(np.mean(fold_scores)),
             }
         )
@@ -128,6 +144,7 @@ def _select_ridge_alpha(
     return {
         "folds": folds,
         "participants": int(len(groups)),
+        "score_metric": "mean participant-level all-channel normalized_mae",
         "selected_alpha": selected["alpha"],
         "candidates": candidate_results,
     }
@@ -161,6 +178,7 @@ def train_and_select(
         train_inputs,
         train_targets,
         train_participants,
+        _,
         train_source_files,
         train_rows,
     ) = _load_unique_rows(prepared_path, "train")
@@ -169,7 +187,8 @@ def train_and_select(
         validation_y,
         validation_inputs,
         validation_targets,
-        _,
+        validation_participants,
+        validation_activities,
         validation_source_files,
         validation_rows,
     ) = _load_unique_rows(prepared_path, "validation")
@@ -214,6 +233,8 @@ def train_and_select(
         temporal_ridge_cv["selected_alpha"]
     )
     validation_results: dict[str, Any] = {}
+    validation_participant_results: dict[str, Any] = {}
+    validation_activity_results: dict[str, Any] = {}
     destination.mkdir(parents=True, exist_ok=True)
 
     for model_name, model in models.items():
@@ -227,15 +248,31 @@ def train_and_select(
             validation_y, predictions, validation_targets, train_scale
         )
         validation_results[model_name] = metrics
+        validation_participant_results[model_name] = grouped_reconstruction_metrics(
+            validation_y,
+            predictions,
+            validation_targets,
+            train_scale,
+            validation_participants,
+        )
+        validation_activity_results[model_name] = grouped_reconstruction_metrics(
+            validation_y,
+            predictions,
+            validation_targets,
+            train_scale,
+            validation_activities,
+        )
         joblib.dump(model, destination / f"{model_name}.joblib")
 
     selected_model = min(
         validation_results,
-        key=lambda name: validation_results[name]["all"]["normalized_mae"],
+        key=lambda name: validation_participant_results[name]["macro_mean"]["all"][
+            "normalized_mae"
+        ],
     )
     selection = {
         "selected_model": selected_model,
-        "selection_metric": "validation all-channel normalized_mae",
+        "selection_metric": "validation participant-macro all-channel normalized_mae",
         "training_rows": int(train_x.shape[0]),
         "validation_rows": int(validation_x.shape[0]),
         "input_columns": train_inputs.tolist(),
@@ -249,6 +286,8 @@ def train_and_select(
             "temporal": int(train_context_x.shape[1]),
         },
         "validation_metrics": validation_results,
+        "validation_participant_metrics": validation_participant_results,
+        "validation_activity_metrics": validation_activity_results,
     }
     _write_json(destination / "selection.json", selection)
     return selection
@@ -282,6 +321,7 @@ def evaluate_selected_test(
         test_y,
         test_inputs,
         test_targets,
+        _,
         _,
         test_source_files,
         test_rows,

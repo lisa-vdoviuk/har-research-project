@@ -12,6 +12,7 @@ split:
 target_sensor: right_wrist
 standardize_inputs: false
 reconstruction_output_root: artifacts/reconstruction
+tcn_output_root: artifacts/reconstruction_tcn
 reconstruction:
   ridge_alpha: 1.0
   ridge_alpha_candidates: [0.1, 1.0, 10.0, 100.0, 1000.0, 10000.0]
@@ -22,4 +23,24 @@ reconstruction:
     max_depth: 18
     min_samples_leaf: 5
     max_features: 0.7
+    n_jobs: -1
+temporal_cnn:
+  hidden_channels: 32
+  kernel_size: 3
+  dilations: [1, 2, 4]
+  dropout: 0.1
+  batch_size: 128
+  epochs: 40
+  patience: 7
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  min_delta: 0.00001
+  device: auto
+classification:
+  reconstruction_oof_epochs: 29
+  random_forest:
+    n_estimators: 300
+    max_features: sqrt
+    min_samples_leaf: 2
+    class_weight: balanced_subsample
     n_jobs: -1
