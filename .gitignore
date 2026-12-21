@@ -6,4 +6,5 @@ __pycache__/
 .deps/
 .venv/
 artifacts/prepared/
+artifacts/reconstruction/
 Microsoft/Windows/PowerShell/ModuleAnalysisCache

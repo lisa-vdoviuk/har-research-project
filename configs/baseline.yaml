@@ -11,3 +11,15 @@ split:
   test_fraction: 0.15
 target_sensor: right_wrist
 standardize_inputs: false
+reconstruction_output_root: artifacts/reconstruction
+reconstruction:
+  ridge_alpha: 1.0
+  ridge_alpha_candidates: [0.1, 1.0, 10.0, 100.0, 1000.0, 10000.0]
+  group_cv_folds: 5
+  context_offsets: [-2, -1, 0, 1, 2]
+  random_forest:
+    n_estimators: 40
+    max_depth: 18
+    min_samples_leaf: 5
+    max_features: 0.7
+    n_jobs: -1

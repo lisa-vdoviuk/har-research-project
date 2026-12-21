@@ -1,0 +1,233 @@
+{
+  "experiment": "reconstruction_baseline_v1",
+  "split": "validation",
+  "purpose": "Initial pointwise reconstruction baseline; aggregate metrics only.",
+  "selection_metric": "validation all-channel normalized_mae",
+  "selected_model": "ridge",
+  "training_unique_rows": 195875,
+  "validation_unique_rows": 43975,
+  "target_sensor": "right_wrist",
+  "sampling_hz": 50,
+  "window_samples": 50,
+  "stride_samples": 25,
+  "input_standardization": false,
+  "model_configuration": {
+    "mean": {
+      "strategy": "training target mean"
+    },
+    "ridge": {
+      "alpha": 1.0,
+      "input_standardization": false
+    },
+    "random_forest": {
+      "n_estimators": 40,
+      "max_depth": 18,
+      "min_samples_leaf": 5,
+      "max_features": 0.7,
+      "random_state": 42
+    }
+  },
+  "metrics": {
+    "mean": {
+      "per_channel": {
+        "right_wrist_acc_x_g": {
+          "mae": 0.44847728119768576,
+          "rmse": 0.8149443643239452,
+          "normalized_mae": 0.5337669394754025,
+          "r2": -0.0011591748641890387,
+          "correlation": null
+        },
+        "right_wrist_acc_y_g": {
+          "mae": 0.5496471408332338,
+          "rmse": 0.7525240985646651,
+          "normalized_mae": 0.7095603723903243,
+          "r2": -0.021262641888023293,
+          "correlation": -7.854910424224155e-17
+        },
+        "right_wrist_acc_z_g": {
+          "mae": 0.3225081428111422,
+          "rmse": 0.5598659945516087,
+          "normalized_mae": 0.6096033137421665,
+          "r2": -0.004538707385869589,
+          "correlation": 4.570257717268555e-17
+        },
+        "right_wrist_gyro_x_dps": {
+          "mae": 53.276515919266565,
+          "rmse": 93.92373927915506,
+          "normalized_mae": 0.7701456897170189,
+          "r2": -6.464309250109324e-07,
+          "correlation": 1.9542829950758567e-17
+        },
+        "right_wrist_gyro_y_dps": {
+          "mae": 69.99739244187076,
+          "rmse": 104.62887841008416,
+          "normalized_mae": 0.7523724624926089,
+          "r2": -0.00042342756842028706,
+          "correlation": null
+        },
+        "right_wrist_gyro_z_dps": {
+          "mae": 88.61095858835336,
+          "rmse": 133.12721299359896,
+          "normalized_mae": 0.678324275051266,
+          "r2": -0.001026533318921885,
+          "correlation": 1.4086344299659753e-17
+        }
+      },
+      "accelerometer": {
+        "mae": 0.44021085494735396,
+        "rmse": 0.7091114858134064,
+        "normalized_mae": 0.6176435418692977,
+        "r2": -0.00898684137936064,
+        "correlation": -1.6423263534778002e-17
+      },
+      "gyroscope": {
+        "mae": 70.62828898316356,
+        "rmse": 110.55994356094607,
+        "normalized_mae": 0.733614142420298,
+        "r2": -0.0004835357727557277,
+        "correlation": 1.681458712520916e-17
+      },
+      "all": {
+        "mae": 35.53424991905546,
+        "rmse": 55.634527523379724,
+        "normalized_mae": 0.6756288421447979,
+        "r2": -0.004735188576058184,
+        "correlation": 1.9566179521557908e-19
+      }
+    },
+    "ridge": {
+      "per_channel": {
+        "right_wrist_acc_x_g": {
+          "mae": 0.4034674619671471,
+          "rmse": 0.7426312557018864,
+          "normalized_mae": 0.4801973285625238,
+          "r2": 0.16863132326268326,
+          "correlation": 0.4156356441171669
+        },
+        "right_wrist_acc_y_g": {
+          "mae": 0.4383169240143214,
+          "rmse": 0.6197813333454149,
+          "normalized_mae": 0.5658399666322403,
+          "r2": 0.3072546725931081,
+          "correlation": 0.6014295284550734
+        },
+        "right_wrist_acc_z_g": {
+          "mae": 0.29143302631371293,
+          "rmse": 0.5343675310941347,
+          "normalized_mae": 0.5508652805668309,
+          "r2": 0.08487879262168985,
+          "correlation": 0.32246996329302036
+        },
+        "right_wrist_gyro_x_dps": {
+          "mae": 51.86629819367655,
+          "rmse": 88.07237956586937,
+          "normalized_mae": 0.749760101729781,
+          "r2": 0.12071635964879268,
+          "correlation": 0.39404731064656495
+        },
+        "right_wrist_gyro_y_dps": {
+          "mae": 69.16546055114834,
+          "rmse": 103.92060587572948,
+          "normalized_mae": 0.7434303773175254,
+          "r2": 0.013075219258533388,
+          "correlation": 0.1370953092362773
+        },
+        "right_wrist_gyro_z_dps": {
+          "mae": 85.9565097085342,
+          "rmse": 125.73799194279626,
+          "normalized_mae": 0.6580042475879739,
+          "r2": 0.10701338488055989,
+          "correlation": 0.33235715447940795
+        }
+      },
+      "accelerometer": {
+        "mae": 0.3777391374317271,
+        "rmse": 0.6322600400471453,
+        "normalized_mae": 0.5323008585871983,
+        "r2": 0.1869215961591604,
+        "correlation": 0.4465117119550868
+      },
+      "gyroscope": {
+        "mae": 68.99608948445302,
+        "rmse": 105.91032579479837,
+        "normalized_mae": 0.7170649088784268,
+        "r2": 0.08026832126262866,
+        "correlation": 0.28783325812075006
+      },
+      "all": {
+        "mae": 34.68691431094238,
+        "rmse": 53.271292917422755,
+        "normalized_mae": 0.6246828837328126,
+        "r2": 0.13359495871089452,
+        "correlation": 0.3671724850379185
+      }
+    },
+    "random_forest": {
+      "per_channel": {
+        "right_wrist_acc_x_g": {
+          "mae": 0.43078093021697184,
+          "rmse": 0.7696734778395402,
+          "normalized_mae": 0.5127051655598257,
+          "r2": 0.10698191709842497,
+          "correlation": 0.33096653316430663
+        },
+        "right_wrist_acc_y_g": {
+          "mae": 0.48711316702029367,
+          "rmse": 0.6391024608999124,
+          "normalized_mae": 0.6288328902487966,
+          "r2": 0.26339001620167857,
+          "correlation": 0.5438894083325037
+        },
+        "right_wrist_acc_z_g": {
+          "mae": 0.3050543050509365,
+          "rmse": 0.5372387075838586,
+          "normalized_mae": 0.5766121549968501,
+          "r2": 0.075018413383249,
+          "correlation": 0.278656013574821
+        },
+        "right_wrist_gyro_x_dps": {
+          "mae": 50.16409738439982,
+          "rmse": 86.98509316473194,
+          "normalized_mae": 0.7251537138367766,
+          "r2": 0.14229251908857232,
+          "correlation": 0.3879894266783756
+        },
+        "right_wrist_gyro_y_dps": {
+          "mae": 67.36552613607036,
+          "rmse": 101.93816442357476,
+          "normalized_mae": 0.7240836410898576,
+          "r2": 0.050370206070187384,
+          "correlation": 0.23120706586478643
+        },
+        "right_wrist_gyro_z_dps": {
+          "mae": 77.29140533478025,
+          "rmse": 120.84813377412685,
+          "normalized_mae": 0.5916721512399863,
+          "r2": 0.1751180416271464,
+          "correlation": 0.4454622600977389
+        }
+      },
+      "accelerometer": {
+        "mae": 0.40764946742940067,
+        "rmse": 0.6486715487744371,
+        "normalized_mae": 0.5727167369351575,
+        "r2": 0.14846344889445084,
+        "correlation": 0.3845039850238771
+      },
+      "gyroscope": {
+        "mae": 64.94034295175014,
+        "rmse": 103.2571304541445,
+        "normalized_mae": 0.6803031687222069,
+        "r2": 0.12259358892863537,
+        "correlation": 0.3548862508803003
+      },
+      "all": {
+        "mae": 32.673996209589774,
+        "rmse": 51.95290100145947,
+        "normalized_mae": 0.6265099528286822,
+        "r2": 0.1355285189115431,
+        "correlation": 0.3696951179520887
+      }
+    }
+  }
+}
